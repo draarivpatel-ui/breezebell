@@ -1,0 +1,19 @@
+{
+  "name": "breezebell-unihacks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first clean air decision studio for synthetic school campuses.",
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "measure": "node scripts/measure.mjs"
+  },
+  "keywords": [
+    "clean-air",
+    "offline-first",
+    "pwa",
+    "unihacks"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#147d73">
+  <meta name="description" content="BreezeBell is an offline clean air decision studio for synthetic school campuses.">
+  <title>BreezeBell Clean Air Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#main" aria-label="BreezeBell home">
+        <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M12 31h24M15 36h18M24 8c-6 0-10 4-10 10v7l-4 6h28l-4-6v-7c0-6-4-10-10-10Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 39c1 3 7 3 8 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>BreezeBell</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#studio">Studio</a>
+        <a href="#campus">Campus</a>
+        <a href="#optimizer">Schedule</a>
+        <a href="#ml-panel">Validation</a>
+        <a href="#exports">Exports</a>
+      </nav>
+      <button id="theme-toggle" class="button button-quiet" type="button" aria-pressed="false">Dark mode</button>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">BreezeBell Clean Air Studio</h1>
+        <div class="hero-actions">
+          <button id="start-walkthrough" class="button button-primary" type="button">Start judge walkthrough</button>
+          <button class="button button-secondary" type="button" data-scenario="clean">View clean baseline</button>
+        </div>
+      </div>
+      <div class="hero-signal" aria-live="polite">
+        <span class="signal-mark" aria-hidden="true"></span>
+        <strong id="hero-status">Synthetic campus ready</strong>
+        <span>Offline engine, local exports, no child records</span>
+      </div>
+    </section>
+
+    <section class="brief-strip" aria-label="Product context">
+      <p>See the air, the inhaled dose, and the bell schedule in one inspectable workspace.</p>
+      <p>Built for clean air conversations with school nurses, PE teachers, coaches, and families.</p>
+    </section>
+
+    <aside id="walkthrough" class="walkthrough" aria-live="polite" aria-label="Guided judge walkthrough">
+      <div class="walkthrough-copy">
+        <span id="walkthrough-step" class="walkthrough-step">Step 1 of 4</span>
+        <h2 id="walkthrough-title">Wildfire smoke optimization</h2>
+        <p id="walkthrough-body">Move outdoor blocks into the cleaner afternoon and compare the inhaled dose.</p>
+      </div>
+      <div class="walkthrough-actions">
+        <button id="walkthrough-prev" class="button button-quiet" type="button">Previous</button>
+        <button id="walkthrough-next" class="button button-primary" type="button">Next</button>
+        <button id="walkthrough-close" class="button button-quiet" type="button">Close</button>
+      </div>
+    </aside>
+
+    <section id="studio" class="section-block" aria-labelledby="studio-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="studio-title">Choose a synthetic school day</h2>
+          <p>Four curated campus profiles exercise different pollutant physics without using real student data.</p>
+        </div>
+        <span class="synthetic-tag">100% synthetic</span>
+      </div>
+      <div id="scenario-list" class="scenario-list" role="group" aria-label="Campus scenarios">
+        <button class="scenario-button is-active" type="button" data-scenario="wildfire" aria-pressed="true">
+          <strong>Wildfire Smoke Morning</strong>
+          <span>PM2.5 peak 98 ug/m3</span>
+        </button>
+        <button class="scenario-button" type="button" data-scenario="ozone" aria-pressed="false">
+          <strong>Urban Highway Ozone Afternoon</strong>
+          <span>O3 peak 88 ppb at 15:00</span>
+        </button>
+        <button class="scenario-button" type="button" data-scenario="dust" aria-pressed="false">
+          <strong>Arid Wind-Dust Recess Alert</strong>
+          <span>PM10 peak 265 ug/m3</span>
+        </button>
+        <button class="scenario-button" type="button" data-scenario="clean" aria-pressed="false">
+          <strong>Crisp Clean Air Baseline</strong>
+          <span>PM2.5 5.4 ug/m3 all day</span>
+        </button>
+      </div>
+
+      <div id="status-panel" class="status-panel">
+        <div id="aqi-badge" class="aqi-badge">Good</div>
+        <div class="status-copy">
+          <h3 id="status-title">Wildfire Smoke Morning</h3>
+          <p id="status-action">Move recess and PE to the cleaner afternoon.</p>
+        </div>
+        <dl class="status-facts">
+          <div><dt>Dominant pollutant</dt><dd id="status-dominant">PM2.5</dd></div>
+          <div><dt>WHO PM2.5 ratio</dt><dd id="status-who">0.00x</dd></div>
+          <div><dt>School window</dt><dd>07:00-17:00</dd></div>
+        </dl>
+      </div>
+
+      <div class="kpi-grid" aria-label="Live air quality indicators">
+        <article class="kpi"><span>Outdoor PM2.5</span><strong id="kpi-pm25">98.0</strong><small>ug/m3</small></article>
+        <article class="kpi"><span>Outdoor ozone</span><strong id="kpi-ozone">30</strong><small>ppb</small></article>
+        <article class="kpi"><span>Indoor PM2.5</span><strong id="kpi-indoor">0.0</strong><small>ug/m3</small></article>
+        <article class="kpi"><span>Indoor to outdoor</span><strong id="kpi-io">0.00</strong><small>I/O ratio</small></article>
+        <article class="kpi"><span>Filtration dose saved</span><strong id="kpi-saved">0.0</strong><small>%</small></article>
+        <article class="kpi"><span>Schedule PM2.5 saved</span><strong id="kpi-schedule-saved">0.0</strong><small>%</small></article>
+      </div>
+    </section>
+
+    <section id="campus" class="section-block" aria-labelledby="campus-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="campus-title">Campus microclimate map</h2>
+          <p>Select a zone to inspect its live concentration and indoor-to-outdoor ratio.</p>
+        </div>
+        <span class="section-note">Click or use Enter on a zone</span>
+      </div>
+      <div class="split-panel">
+        <div class="map-wrap">
+          <svg id="campus-map" viewBox="0 0 800 420" role="img" aria-label="Interactive map of four synthetic school zones"></svg>
+        </div>
+        <div id="zone-detail" class="zone-detail" aria-live="polite">
+          <h3>Outdoor Blacktop</h3>
+          <p>Direct outdoor exposure on the blacktop.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="air-curves" class="section-block" aria-labelledby="curves-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="curves-title">24-hour dual-curve view</h2>
+          <p>PM2.5 and ozone share a time axis. The shaded band marks the 07:00 to 17:00 school window.</p>
+        </div>
+        <div class="chart-legend" aria-label="Chart legend">
+          <span><i class="legend-swatch swatch-pm"></i>PM2.5</span>
+          <span><i class="legend-swatch swatch-o3"></i>Ozone</span>
+          <span><i class="legend-swatch swatch-school"></i>School hours</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="dual-chart" viewBox="0 0 960 380" role="img" aria-label="Interactive twenty-four hour PM2.5 and ozone chart"></svg>
+      </div>
+      <div class="chart-footer">
+        <span id="chart-selection">Selected time: 10:00</span>
+        <label for="chart-time">Inspect time</label>
+        <input id="chart-time" type="range" min="0" max="1440" step="30" value="600">
+      </div>
+    </section>
+
+    <section id="filtration-lab" class="section-block" aria-labelledby="lab-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="lab-title">Filtration and activity lab</h2>
+          <p>Change the assumptions and watch the mass balance, ventilation, and dose respond immediately.</p>
+        </div>
+        <span class="section-note">Educational assumptions, not medical advice</span>
+      </div>
+      <div class="lab-layout">
+        <form id="lab-form" class="lab-form">
+          <div class="control-group">
+            <label for="lab-pm25">Outdoor PM2.5 <output id="lab-pm25-value" for="lab-pm25">98.0 ug/m3</output></label>
+            <input id="lab-pm25" type="range" min="0" max="200" step="0.1" value="98">
+          </div>
+          <div class="control-group">
+            <label for="lab-ozone">Outdoor ozone <output id="lab-ozone-value" for="lab-ozone">30 ppb</output></label>
+            <input id="lab-ozone" type="range" min="0" max="200" step="1" value="30">
+          </div>
+          <div class="control-group">
+            <label for="lab-hvac">HVAC filter</label>
+            <select id="lab-hvac">
+              <option value="None">None</option>
+              <option value="MERV-8">MERV-8</option>
+              <option value="MERV-13" selected>MERV-13</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="lab-cleaner">Portable cleaner type</label>
+            <select id="lab-cleaner">
+              <option value="Corsi-Rosenthal" selected>Corsi-Rosenthal box</option>
+              <option value="HEPA">HEPA unit</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="lab-units">Portable units <output id="lab-units-value" for="lab-units">0</output></label>
+            <input id="lab-units" type="range" min="0" max="4" step="1" value="0">
+          </div>
+          <div class="control-group">
+            <label for="lab-volume">Room volume <output id="lab-volume-value" for="lab-volume">240 m3</output></label>
+            <input id="lab-volume" type="range" min="50" max="1000" step="10" value="240">
+          </div>
+          <div class="control-group">
+            <label for="lab-ach">Air exchange rate <output id="lab-ach-value" for="lab-ach">1.2 ACH</output></label>
+            <input id="lab-ach" type="range" min="0" max="6" step="0.1" value="1.2">
+          </div>
+          <div class="control-group">
+            <label for="lab-flow">HVAC recirculation flow <output id="lab-flow-value" for="lab-flow">600 m3/h</output></label>
+            <input id="lab-flow" type="range" min="0" max="1500" step="50" value="600">
+          </div>
+          <div class="control-group">
+            <label for="lab-penetration">Infiltration penetration <output id="lab-penetration-value" for="lab-penetration">0.80</output></label>
+            <input id="lab-penetration" type="range" min="0" max="1" step="0.05" value="0.8">
+          </div>
+          <div class="control-group">
+            <label for="lab-deposition">Deposition rate <output id="lab-deposition-value" for="lab-deposition">0.20 /h</output></label>
+            <input id="lab-deposition" type="range" min="0" max="1" step="0.05" value="0.2">
+          </div>
+          <div class="control-group">
+            <label for="lab-age">Student age band</label>
+            <select id="lab-age">
+              <option value="Ages 5-8">Ages 5-8</option>
+              <option value="Ages 9-12" selected>Ages 9-12</option>
+              <option value="Ages 13-17">Ages 13-17</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="lab-activity">Activity intensity</label>
+            <select id="lab-activity">
+              <option value="Resting/Reading">Resting/Reading</option>
+              <option value="Walking/Light Recess">Walking/Light Recess</option>
+              <option value="Active Playground" selected>Active Playground</option>
+              <option value="Vigorous PE/Sports">Vigorous PE/Sports</option>
+            </select>
+          </div>
+        </form>
+        <div class="lab-output">
+          <div class="equation-block">
+            <code>C_ss = P * ACH * C_out / (ACH + k_d + CADR/V)</code>
+            <code>Dose (ug) = C (ug/m3) * VE (L/min) * t (min) / 1000</code>
+          </div>
+          <dl class="lab-results">
+            <div><dt>Steady-state indoor PM2.5</dt><dd id="lab-indoor">0.0 ug/m3</dd></div>
+            <div><dt>Indoor-to-outdoor ratio</dt><dd id="lab-io">0.00</dd></div>
+            <div><dt>Time to clear 50% after closing windows</dt><dd id="lab-half-life">0 min</dd></div>
+            <div><dt>Exact inhaled dose saved</dt><dd id="lab-dose-saved">0.0%</dd></div>
+            <div><dt>Total clean air delivery rate</dt><dd id="lab-cadr">0 m3/h</dd></div>
+            <div><dt>Minute ventilation</dt><dd id="lab-ventilation">0 L/min</dd></div>
+            <div><dt>Ventilation per kg</dt><dd id="lab-ventilation-kg">0 L/min/kg</dd></div>
+            <div><dt>Vigorous vs reading ventilation</dt><dd id="lab-vigorous-ratio">0x</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="optimizer" class="section-block" aria-labelledby="optimizer-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="optimizer-title">Bell schedule optimizer</h2>
+          <p>Default and BreezeBell schedules use the same synthetic cohort and thirty-minute dose accounting.</p>
+        </div>
+        <span id="optimizer-strategy" class="section-note">Comparing schedules</span>
+      </div>
+      <div id="reduction-grid" class="reduction-grid" aria-label="Dose reduction summary"></div>
+      <div class="table-wrap">
+        <table id="schedule-table">
+          <caption>Default and optimized block placements</caption>
+          <thead><tr><th scope="col">Block</th><th scope="col">Default</th><th scope="col">BreezeBell</th><th scope="col">Activity</th><th scope="col">Optimized zone</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ml-panel" class="section-block" aria-labelledby="ml-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="ml-title">On-device activity-safety validation</h2>
+          <p>Softmax multinomial logistic regression trained locally on 480 synthetic observations and tested on 160 held-out observations.</p>
+        </div>
+        <span class="synthetic-tag">No real child data</span>
+      </div>
+      <div id="ml-metrics" class="ml-metrics"></div>
+      <div class="ml-detail-grid">
+        <div class="table-wrap">
+          <table id="confusion-table">
+            <caption>Held-out confusion matrix. Rows are actual classes and columns are predicted classes.</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="ml-notes" class="ml-notes"></div>
+      </div>
+    </section>
+
+    <section id="exports" class="section-block" aria-labelledby="exports-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="exports-title">Take the decision with you</h2>
+          <p>Every export is generated in this tab with a local Blob. No network request is needed.</p>
+        </div>
+      </div>
+      <div class="export-actions">
+        <button id="export-action" class="button button-primary" type="button">Download action card</button>
+        <button id="export-json" class="button button-secondary" type="button">Download JSON audit bundle</button>
+        <button id="export-csv" class="button button-secondary" type="button">Download hourly CSV dose log</button>
+      </div>
+      <div class="action-card-toolbar">
+        <div class="language-toggle" role="group" aria-label="Action card language">
+          <button id="action-en" type="button" aria-pressed="true">English</button>
+          <button id="action-es" type="button" aria-pressed="false">Spanish</button>
+        </div>
+        <button id="copy-action" class="button button-quiet" type="button">Copy card</button>
+        <button id="print-action" class="button button-quiet" type="button">Print card</button>
+      </div>
+      <pre id="action-card" class="action-card" tabindex="0" aria-label="Teacher and parent action card preview"></pre>
+      <p id="export-status" class="export-status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>BreezeBell is an educational decision-support tool with synthetic campus profiles and aggregate cohorts. It is not medical advice.</p>
+      <p>Research basis: EPA 2024 PM2.5 AQI revision, EPA AQI Technical Assistance Document, and WHO 2021 air quality guidelines.</p>
+      <p id="offline-status">Offline cache is available after the first same-origin load.</p>
+    </div>
+  </footer>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
