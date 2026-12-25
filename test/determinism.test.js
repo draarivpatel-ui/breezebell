@@ -92,13 +92,13 @@ test('runtime files contain no unseeded random call', () => {
 
 test('tracked text contains no absolute home path', () => {
   const needle = '/' + 'Users' + '/';
-  const files = ['index.html', 'styles.css', 'src/app.js', 'src/engine/aqi.js', 'src/engine/exposure.js', 'src/engine/scheduler.js', 'src/engine/ml-model.js', 'src/engine/exports.js', 'src/engine/rng.js', 'sw.js', 'package.json', 'PRODUCT.md'];
+  const files = ['index.html', 'styles.css', 'src/app.js', 'src/engine/aqi.js', 'src/engine/exposure.js', 'src/engine/scheduler.js', 'src/engine/ml-model.js', 'src/engine/exports.js', 'src/engine/rng.js', 'sw.js', 'package.json', 'README.md', 'DEVPOST_SUBMISSION_PACK.md'];
   for (const file of files) assert.equal(read(file).includes(needle), false, file);
 });
 
 test('docs and UI contain no em or en dash characters', () => {
   const dashes = new RegExp('[' + String.fromCharCode(0x2013, 0x2014) + ']');
-  for (const file of ['index.html', 'styles.css', 'src/app.js', 'PRODUCT.md']) {
+  for (const file of ['index.html', 'styles.css', 'src/app.js', 'README.md', 'DEVPOST_SUBMISSION_PACK.md']) {
     assert.doesNotMatch(read(file), dashes, file);
   }
 });
