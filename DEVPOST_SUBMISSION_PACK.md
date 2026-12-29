@@ -6,10 +6,10 @@
 - Event: unihacks
 - Track: Clean Air
 - Format: offline-first static PWA with zero backend and zero npm dependencies
-- Repository state: local `main` branch only. No push, deployment, or contest submission is performed by this pack.
+- Repository state: tracked on `main` (public GitHub repository and Pages deployment).
 - Data classification: 100% synthetic campus profiles and aggregate classroom cohorts
 
-Before any submission, the student entrant must review the official unihacks rules, eligibility terms, originality requirements, and AI disclosure requirements. This repository is an implementation artifact, not a claim of eligibility or endorsement.
+Before any submission, review the official unihacks rules, eligibility terms, originality requirements, and AI disclosure requirements. This repository is an implementation artifact, not a claim of eligibility or endorsement.
 
 ## One-sentence pitch
 
@@ -17,7 +17,7 @@ BreezeBell turns polluted-air uncertainty into an inspectable school-day decisio
 
 ## Problem
 
-The brief cites UNICEF's finding that over 90% of children worldwide breathe air exceeding WHO pollution guidelines. School staff often see one raw AQI number and still must decide whether recess, PE, or sports should proceed, move indoors, or change intensity.
+The World Health Organization (2018) reports that over 90% of children under 15 worldwide breathe air exceeding WHO pollution guidelines. School staff often see one raw AQI number and still must decide whether recess, PE, or sports should proceed, move indoors, or change intensity.
 
 BreezeBell answers with a transparent chain:
 
@@ -27,7 +27,7 @@ Outdoor pollutant curve -> indoor mass balance -> child ventilation -> inhaled d
 
 The app also shows when the answer is Go Full Outdoor. Its clean-air baseline changes zero schedule slots rather than manufacturing a restriction.
 
-## Judge walkthrough
+## Guided tour
 
 1. Open Wildfire Smoke Morning. Compare the default and optimized schedules. The measured PM2.5 dose falls from 202.698 ug to 69.426 ug per synthetic reference student, a 65.75% reduction. Vigorous PE moves to 14:00 and 14:30.
 2. Open the Filtration and Activity Lab. Select MERV-13 and two Corsi-Rosenthal boxes. Inspect CADR, steady-state indoor PM2.5, I/O ratio, exponential 50% clearing time, and exact inhaled dose saved.
@@ -152,7 +152,7 @@ BreezeBell is an educational decision-support tool, not medical advice. Real act
 
 ## AI assistance disclosure
 
-AI assistance was used in the implementation of this repository. Mistral Vibe helped generate the application code, tests, measurement scripts, and documentation. The student entrant must review, understand, adapt, and be able to defend all code and submission text and must follow the official unihacks originality and AI rules. No real child data was used.
+AI coding tools wrote most of the code and tests under Aariv's direction. No real child data was used.
 
 ## License
 

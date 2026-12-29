@@ -2,7 +2,7 @@
 
 BreezeBell is an original, offline-first clean air decision studio for synthetic school campuses. It helps a school nurse, PE teacher, coach, or family move beyond a single AQI number and inspect the schedule, filtration, ventilation, and inhaled-dose reasoning behind an activity decision.
 
-The project was built for the unihacks Clean Air track. It is a static PWA with zero npm dependencies, zero build step, zero backend, and no external runtime assets or network calls. All campus profiles and classroom cohorts are synthetic. It is educational decision support, not medical advice.
+It is a static PWA with zero npm dependencies, zero build step, zero backend, and no external runtime assets or network calls. All campus profiles and classroom cohorts are synthetic. It is educational decision support, not medical advice.
 
 ## Quick start
 
@@ -23,13 +23,13 @@ npm run measure -- --json
 
 ## The problem
 
-The unihacks brief cites UNICEF's finding that over 90% of children worldwide breathe air exceeding WHO pollution guidelines. A raw AQI value does not answer practical questions such as whether kindergarten recess is safe at 10:15, whether soccer should move to a filtered gym, or how much two DIY box-fan filters reduce a classroom dose.
+The World Health Organization (2018) reports that over 90% of children under 15 worldwide breathe air exceeding WHO pollution guidelines. A raw AQI value does not answer practical questions such as whether kindergarten recess is safe at 10:15, whether soccer should move to a filtered gym, or how much two DIY box-fan filters reduce a classroom dose.
 
 BreezeBell makes those assumptions visible. It combines EPA AQI calculations, child-specific minute ventilation, a single-zone indoor mass balance, a 30-minute school schedule, and an on-device classifier. Every demonstration uses synthetic data and aggregate cohort assumptions only.
 
 ## Repository map
 
-- `index.html`, `styles.css`, `src/app.js`: responsive dashboard, SVG campus map, dual-curve chart, lab controls, walkthrough, and exports.
+- `index.html`, `styles.css`, `src/app.js`: responsive dashboard, SVG campus map, dual-curve chart, lab controls, guided tour, and exports.
 - `src/engine/aqi.js`: EPA breakpoints, truncation, dominant pollutant, categories, and WHO ratios.
 - `src/engine/exposure.js`: pediatric ventilation, inhaled dose, CADR, steady-state and exponential indoor physics.
 - `src/engine/scheduler.js`: four diurnal campus curves, 24-hour samples, school blocks, dose accounting, and deterministic optimization.
@@ -38,7 +38,7 @@ BreezeBell makes those assumptions visible. It combines EPA AQI calculations, ch
 - `scripts/check.mjs`: independent static quality gates.
 - `scripts/measure.mjs`: reproducible measured tables and JSON audit output.
 - `test/`: 328 deterministic Node tests.
-- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v1`.
+- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v2`.
 
 ## Clean air engine
 
@@ -138,7 +138,7 @@ The dashboard includes:
 - Four clickable, keyboard-operable SVG campus zones with live PM2.5, ozone, I/O ratio, and CADR.
 - A 24-hour PM2.5 and ozone SVG chart with school-hour shading, default and optimized schedule strips, and an inspectable time slider.
 - Live sliders for outdoor PM2.5, ozone, HVAC tier, cleaner type, portable units, room volume, ACH, recirculation flow, penetration, deposition, age band, and activity.
-- A four-step judge walkthrough covering wildfire optimization, Corsi-Rosenthal filtration math, the highway ozone shift, and validation evidence.
+- A four-step guided tour covering wildfire optimization, Corsi-Rosenthal filtration math, the highway ozone shift, and validation evidence.
 - Light and dark themes, responsive layouts, visible focus, text labels in addition to color, and `prefers-reduced-motion: reduce` support.
 
 All exports are local Blob downloads:
@@ -173,7 +173,7 @@ Limitations:
 
 ## AI assistance disclosure
 
-AI assistance was used in the implementation of this repository. Mistral Vibe helped generate the application code, tests, measurement scripts, and documentation. The student entrant must review, understand, adapt, and be able to defend the work and must follow the official unihacks originality and AI rules before submitting. No real child data was used.
+AI coding tools wrote most of the code and tests under Aariv's direction. No real child data was used.
 
 ## License
 
