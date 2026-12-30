@@ -146,3 +146,140 @@ test('action card and audit bundle contain no runtime web URL', () => {
   const text = buildActionCard(result) + serializeAuditBundle(result, fakeValidation);
   assert.doesNotMatch(text, /https?:\/\//);
 });
+
+function csvWithBlockId(value) {
+  const changed = {
+    ...result,
+    defaultEvaluation: {
+      ...result.defaultEvaluation,
+      slots: result.defaultEvaluation.slots.map((slot, index) =>
+        index === 0 ? { ...slot, blockId: value } : slot
+      )
+    }
+  };
+  return buildDetailedCsvDoseLog(changed);
+}
+
+function firstDefaultRow(csv) {
+  return csv.trim().split('\n')[1];
+}
+
+test('CSV guard neutralizes equals sign trigger', () => {
+  const row = firstDefaultRow(csvWithBlockId('=1+1'));
+  assert.ok(row.includes("'=1+1"), 'equals trigger must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes plus sign trigger', () => {
+  const row = firstDefaultRow(csvWithBlockId('+cmd'));
+  assert.ok(row.includes("'+cmd"), 'plus trigger must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes minus sign on non-numeric text', () => {
+  const row = firstDefaultRow(csvWithBlockId('-cmd'));
+  assert.ok(row.includes("'-cmd"), 'minus on non-numeric text must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes at sign trigger', () => {
+  const row = firstDefaultRow(csvWithBlockId('@summary'));
+  assert.ok(row.includes("'@summary"), 'at sign trigger must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes tab trigger', () => {
+  const row = firstDefaultRow(csvWithBlockId('\t=1+1'));
+  assert.ok(row.includes("'\t=1+1"), 'tab trigger must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes carriage return trigger', () => {
+  const csv = csvWithBlockId('\r=1+1');
+  assert.ok(csv.includes("'\r=1+1"), 'carriage return trigger must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes newline trigger', () => {
+  const csv = csvWithBlockId('\n=1+1');
+  assert.ok(csv.includes("'\n=1+1"), 'newline trigger must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes triggers after leading spaces', () => {
+  const row = firstDefaultRow(csvWithBlockId('   =1+1'));
+  assert.ok(row.includes("'   =1+1"), 'trigger after leading spaces must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes full-width equals sign', () => {
+  const row = firstDefaultRow(csvWithBlockId('\uFF1D1+1'));
+  assert.ok(row.includes("'\uFF1D1+1"), 'full-width equals must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes full-width plus sign', () => {
+  const row = firstDefaultRow(csvWithBlockId('\uFF0B1+1'));
+  assert.ok(row.includes("'\uFF0B1+1"), 'full-width plus must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes full-width minus sign', () => {
+  const row = firstDefaultRow(csvWithBlockId('\uFF0D1+1'));
+  assert.ok(row.includes("'\uFF0D1+1"), 'full-width minus must be prefixed with an apostrophe');
+});
+
+test('CSV guard neutralizes full-width at sign', () => {
+  const row = firstDefaultRow(csvWithBlockId('\uFF20summary'));
+  assert.ok(row.includes("'\uFF20summary"), 'full-width at sign must be prefixed with an apostrophe');
+});
+
+test('CSV guard preserves negative finite numbers', () => {
+  const row = firstDefaultRow(csvWithBlockId(-2.5));
+  assert.ok(row.includes(',-2.5,'), 'negative finite number must stay uncorrupted');
+  assert.ok(!row.includes("'-2.5"), 'negative finite number must not gain an apostrophe');
+});
+
+test('CSV guard preserves zero', () => {
+  const row = firstDefaultRow(csvWithBlockId(0));
+  assert.ok(row.includes(',0,'), 'zero must stay uncorrupted');
+  assert.ok(!row.includes("'0"), 'zero must not gain an apostrophe');
+});
+
+test('CSV guard preserves positive integers', () => {
+  const row = firstDefaultRow(csvWithBlockId(42));
+  assert.ok(row.includes(',42,'), 'positive integer must stay uncorrupted');
+});
+
+test('CSV guard preserves decimal numbers', () => {
+  const row = firstDefaultRow(csvWithBlockId('3.14'));
+  assert.ok(row.includes(',3.14,'), 'decimal number must stay uncorrupted');
+});
+
+test('CSV guard preserves negative decimal strings', () => {
+  const row = firstDefaultRow(csvWithBlockId('-0.001'));
+  assert.ok(row.includes(',-0.001,'), 'negative decimal string must stay uncorrupted');
+  assert.ok(!row.includes("'-0.001"), 'negative decimal string must not gain an apostrophe');
+});
+
+test('CSV guard preserves numeric strings with leading plus', () => {
+  const row = firstDefaultRow(csvWithBlockId('+5'));
+  assert.ok(row.includes(',+5,'), 'valid number with leading plus must stay uncorrupted');
+});
+
+test('CSV guard prefixes a lone minus sign that is not numeric', () => {
+  const row = firstDefaultRow(csvWithBlockId('-'));
+  assert.ok(row.includes(",'-,"), 'lone minus sign is not numeric and must be prefixed');
+});
+
+test('CSV guard composes with RFC 4180 quoting for commas and quotes', () => {
+  const csv = csvWithBlockId('=1,"2"');
+  assert.ok(csv.includes("\"'=1,\"\"2\"\"\""), 'guard prefix and RFC 4180 quoting must compose');
+});
+
+test('CSV guard leaves ordinary text untouched', () => {
+  const row = firstDefaultRow(csvWithBlockId('hello'));
+  assert.ok(row.includes(',hello,'), 'ordinary text must pass through unchanged');
+});
+
+test('CSV guard leaves empty cells empty', () => {
+  const row = firstDefaultRow(csvWithBlockId(''));
+  assert.ok(row.includes(',,'), 'empty cell must remain empty with no apostrophe');
+});
+
+test('CSV guard leaves null and undefined cells empty', () => {
+  const rowNull = firstDefaultRow(csvWithBlockId(null));
+  assert.ok(rowNull.includes(',,'), 'null cell must remain empty');
+  const rowUndefined = firstDefaultRow(csvWithBlockId(undefined));
+  assert.ok(rowUndefined.includes(',,'), 'undefined cell must remain empty');
+});

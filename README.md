@@ -37,8 +37,8 @@ BreezeBell makes those assumptions visible. It combines EPA AQI calculations, ch
 - `src/engine/exports.js`: English and Spanish action cards, JSON audit bundle, hourly CSV, and detailed CSV.
 - `scripts/check.mjs`: independent static quality gates.
 - `scripts/measure.mjs`: reproducible measured tables and JSON audit output.
-- `test/`: 340 deterministic Node tests.
-- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v3`.
+- `test/`: 363 deterministic Node tests.
+- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v4`.
 
 ## Clean air engine
 

@@ -110,8 +110,15 @@ export function serializeAuditBundle(result, validation = null) {
   return JSON.stringify(buildAuditBundle(result, validation), null, 2) + '\n';
 }
 
+const CSV_FORMULA_TRIGGER = /^ *[=+\-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20]/;
+
 function csvCell(value) {
-  const text = String(value ?? '');
+  let text = String(value ?? '');
+  const trimmed = text.trim();
+  const isNumeric = trimmed !== '' && Number.isFinite(Number(trimmed));
+  if (!isNumeric && CSV_FORMULA_TRIGGER.test(text)) {
+    text = "'" + text;
+  }
   return /[",\n\r]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
 }
 
