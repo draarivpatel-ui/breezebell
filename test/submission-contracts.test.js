@@ -8,7 +8,7 @@ const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const DISCLOSURE = 'AI coding tools wrote most of the code and tests under solo human direction.';
 const DOC_FILES = ['index.html', 'README.md', 'DEVPOST_SUBMISSION_PACK.md'];
 const FIRST_NAME = 'Aa' + 'riv';
-const OLD_CACHE_PREFIX = 'breezebell-v' + '5';
+const OLD_CACHE_PREFIX = 'breezebell-v' + '6';
 
 function walk(directoryUrl, prefix = '') {
   const entries = readdirSync(directoryUrl, { withFileTypes: true });
@@ -50,8 +50,8 @@ test('app footer renders the disclosure next to the educational non-medical fram
   assert.ok(footer.includes('not medical advice'), 'educational framing must render inside the footer');
 });
 
-test('service worker cache prefix is v6 and no old prefix reference remains anywhere', () => {
-  assert.ok(read('sw.js').includes("const CACHE_PREFIX = 'breezebell-v6';"), 'cache prefix must be breezebell-v6');
+test('service worker cache prefix is v7 and no old prefix reference remains anywhere', () => {
+  assert.ok(read('sw.js').includes("const CACHE_PREFIX = 'breezebell-v7';"), 'cache prefix must be breezebell-v7');
   for (const file of walk(root)) {
     const content = textOrNull(file);
     if (content === null) continue;

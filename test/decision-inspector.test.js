@@ -409,3 +409,65 @@ test('dose explanation step 4 dose hand-calculation matches formula', () => {
   const expectedPM25 = step4.inputs.pm25UgM3 * step4.inputs.minuteVentilationLMin * step4.inputs.durationMinutes / 1000;
   assert.ok(Math.abs(step4.result.pm25DoseUg - expectedPM25) < 1e-9);
 });
+
+// ---------------------------------------------------------------------------
+// Defensive input hardening
+// ---------------------------------------------------------------------------
+
+test('decision summary treats null and non-object input as empty options', () => {
+  const baseline = buildDecisionSummary();
+  assert.deepEqual(buildDecisionSummary(null), baseline);
+  for (const value of [42, 'wildfire', true]) {
+    assert.deepEqual(buildDecisionSummary(value), baseline);
+  }
+});
+
+test('dose explanation treats null and non-object input as empty options', () => {
+  const baseline = explainSlotDose();
+  assert.deepEqual(explainSlotDose(null), baseline);
+  for (const value of [42, 'wildfire', true]) {
+    assert.deepEqual(explainSlotDose(value), baseline);
+  }
+});
+
+test('sensitivity curve treats null and non-object input as empty options', () => {
+  const baseline = filtrationSensitivityCurve();
+  assert.deepEqual(filtrationSensitivityCurve(null), baseline);
+  for (const value of [42, 'wildfire', true]) {
+    assert.deepEqual(filtrationSensitivityCurve(value), baseline);
+  }
+});
+
+test('sensitivity curve never emits non-finite values for non-finite outdoor PM2.5', () => {
+  for (const outdoorPM25 of [Infinity, -Infinity, NaN]) {
+    const curve = filtrationSensitivityCurve({ outdoorPM25 });
+    assert.ok(Number.isFinite(curve.outdoorPM25), 'echoed outdoorPM25 must be finite');
+    assert.equal(curve.points.length, 15);
+    for (const point of curve.points) {
+      for (const key of ['indoorPM25', 'ioRatio', 'totalCADRM3H', 'doseSavedPercent', 'doseSavedUg', 'filteredDoseUg', 'baselineDoseUg']) {
+        assert.ok(Number.isFinite(point[key]), key + ' must be finite for outdoorPM25 ' + outdoorPM25);
+      }
+    }
+    assert.ok(Number.isFinite(curve.maxDoseSavedPercent), 'maxDoseSavedPercent must be finite');
+    assert.ok(Number.isFinite(curve.minIndoorPM25), 'minIndoorPM25 must be finite');
+    assert.ok(Number.isFinite(curve.maxIndoorPM25), 'maxIndoorPM25 must be finite');
+  }
+});
+
+test('sensitivity curve normalizes echoed fields', () => {
+  const curve = filtrationSensitivityCurve({
+    outdoorPM25: 50,
+    ageBand: 'ages-5-8',
+    activity: 'active',
+    durationMinutes: 'abc'
+  });
+  assert.equal(curve.outdoorPM25, 50);
+  assert.equal(curve.ageBand, 'Ages 5-8');
+  assert.equal(curve.activity, 'Active Playground');
+  assert.equal(curve.durationMinutes, 0);
+  const fallback = filtrationSensitivityCurve({ ageBand: 'bogus', activity: 'bogus', durationMinutes: -5, outdoorPM25: -10 });
+  assert.equal(fallback.ageBand, 'Ages 9-12');
+  assert.equal(fallback.activity, 'Resting/Reading');
+  assert.equal(fallback.durationMinutes, 0);
+  assert.equal(fallback.outdoorPM25, 0);
+});

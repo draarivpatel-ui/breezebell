@@ -328,18 +328,31 @@ export function exposureSummary(options = {}) {
   };
 }
 
-export function filtrationSensitivityCurve({
-  outdoorPM25 = 35,
-  ageBand = 'Ages 9-12',
-  activity = 'Resting/Reading',
-  durationMinutes = 60,
-  roomVolumeM3 = DEFAULT_ROOM_VOLUME_M3,
-  ach = 1.2,
-  penetration = 0.8,
-  deposition = 0.2,
-  hvacFlowM3H = DEFAULT_HVAC_FLOW_M3H,
-  cleanerType = 'Corsi-Rosenthal'
-} = {}) {
+export function filtrationSensitivityCurve(options = {}) {
+  if (options == null || typeof options !== 'object') options = {};
+  const {
+    outdoorPM25: rawOutdoorPM25 = 35,
+    ageBand: rawAgeBand = 'Ages 9-12',
+    activity: rawActivity = 'Resting/Reading',
+    durationMinutes: rawDurationMinutes = 60,
+    roomVolumeM3: rawRoomVolumeM3 = DEFAULT_ROOM_VOLUME_M3,
+    ach: rawAch = 1.2,
+    penetration: rawPenetration = 0.8,
+    deposition: rawDeposition = 0.2,
+    hvacFlowM3H: rawHvacFlowM3H = DEFAULT_HVAC_FLOW_M3H,
+    cleanerType = 'Corsi-Rosenthal'
+  } = options;
+  const finiteOr = (value, fallback) => (Number.isFinite(Number(value)) ? value : fallback);
+  const outdoorPM25 = Math.max(0, finiteOr(rawOutdoorPM25, 0));
+  const ventilation = getVentilation(rawAgeBand, rawActivity);
+  const ageBand = ventilation.ageBand;
+  const activity = ventilation.activity;
+  const durationMinutes = Math.max(0, finiteOr(rawDurationMinutes, 0));
+  const roomVolumeM3 = finiteOr(rawRoomVolumeM3, DEFAULT_ROOM_VOLUME_M3);
+  const ach = finiteOr(rawAch, 0);
+  const penetration = finiteOr(rawPenetration, 0);
+  const deposition = finiteOr(rawDeposition, 0);
+  const hvacFlowM3H = finiteOr(rawHvacFlowM3H, 0);
   const hvacTiers = ['None', 'MERV-8', 'MERV-13'];
   const maxUnits = 4;
   const points = [];

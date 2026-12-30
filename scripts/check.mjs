@@ -119,8 +119,8 @@ record('PWA manifest and offline cache exist', () => {
   const manifest = JSON.parse(text('manifest.webmanifest'));
   assert(manifest.start_url === './index.html', 'manifest start_url must be local');
   assert(Array.isArray(manifest.icons) && manifest.icons.length >= 2, 'manifest icons missing');
-  assert(text('sw.js').includes('breezebell-v6'), 'cache prefix missing');
-  return 'manifest and breezebell-v6 cache verified';
+  assert(text('sw.js').includes('breezebell-v7'), 'cache prefix missing');
+  return 'manifest and breezebell-v7 cache verified';
 });
 
 function exportedNames(source) {

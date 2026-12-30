@@ -123,7 +123,7 @@ Every export is generated locally with a Blob. The app has no runtime CDN, exter
 
 ## Verification evidence
 
-- `npm test`: 418 deterministic Node tests, all passing.
+- `npm test`: 423 deterministic Node tests, all passing.
 - `npm run check`: static syntax, named-import, dependency, privacy, punctuation, license, PWA, and determinism gates.
 - `npm run measure`: reproducible preset and held-out tables used in this pack.
 - Browser verification covered desktop and 390px layouts, scenario controls, lab input, map selection, theme toggle, all four walkthrough steps, Spanish copy, and all three download buttons.

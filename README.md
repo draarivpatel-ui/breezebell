@@ -39,8 +39,8 @@ BreezeBell makes those assumptions visible. It combines EPA AQI calculations, ch
 - `src/engine/exports.js`: English and Spanish action cards, JSON audit bundle, hourly CSV, and detailed CSV.
 - `scripts/check.mjs`: independent static quality gates.
 - `scripts/measure.mjs`: reproducible measured tables and JSON audit output.
-- `test/`: 418 deterministic Node tests.
-- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v6`.
+- `test/`: 423 deterministic Node tests.
+- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v7`.
 
 ## Clean air engine
 
@@ -154,7 +154,7 @@ All exports are local Blob downloads:
 
 ## Verification
 
-- `npm test` runs 418 deterministic tests covering AQI boundaries and truncation, ventilation and dose physics, CADR monotonicity, all four schedule presets, ML held-out metrics and baseline advantage, exports, PWA contracts, submission contracts, decision summaries, filtration sensitivity curves, dose calculation inspection, and repeatability.
+- `npm test` runs 423 deterministic tests covering AQI boundaries and truncation, ventilation and dose physics, CADR monotonicity, all four schedule presets, ML held-out metrics and baseline advantage, exports, PWA contracts, submission contracts, decision summaries, filtration sensitivity curves, dose calculation inspection, and repeatability.
 - `npm run check` checks JavaScript syntax, local named imports, zero dependencies, local-only runtime references, deterministic randomness, relative paths, ASCII punctuation, the zero-byte `.nojekyll`, the MIT license, and the offline manifest and cache.
 - `npm run measure` prints the tables above. `npm run measure -- --json` prints the complete measured audit summary.
 

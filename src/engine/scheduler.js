@@ -632,13 +632,15 @@ const DECISION_ACTION_META = Object.freeze({
   'Indoor + Asthma Action Alert': Object.freeze({ verb: 'ACTION ALERT', tone: 'danger', urgency: 'high' })
 });
 
-export function buildDecisionSummary({
-  scenarioId = 'wildfire',
-  minutes = SCHOOL_START_MINUTES,
-  ageBand = 'Ages 9-12',
-  activity = 'Active Playground',
-  zone = 'outdoor-blacktop'
-} = {}) {
+export function buildDecisionSummary(options = {}) {
+  if (options == null || typeof options !== 'object') options = {};
+  const {
+    scenarioId = 'wildfire',
+    minutes = SCHOOL_START_MINUTES,
+    ageBand = 'Ages 9-12',
+    activity = 'Active Playground',
+    zone = 'outdoor-blacktop'
+  } = options;
   const item = getScenario(scenarioId);
   const time = Math.max(0, Math.min(DAY_MINUTES, Number(minutes) || 0));
   const sample = sampleScenario(item, time);
@@ -707,21 +709,23 @@ export function buildDecisionSummary({
   };
 }
 
-export function explainSlotDose({
-  scenarioId = 'wildfire',
-  minutes = SCHOOL_START_MINUTES,
-  zone = 'outdoor-blacktop',
-  ageBand = 'Ages 9-12',
-  activity = 'Active Playground',
-  hvac = 'MERV-13',
-  portableUnits = 0,
-  cleanerType = 'Corsi-Rosenthal',
-  roomVolumeM3 = undefined,
-  hvacFlowM3H = undefined,
-  ach = undefined,
-  penetration = undefined,
-  deposition = undefined
-} = {}) {
+export function explainSlotDose(options = {}) {
+  if (options == null || typeof options !== 'object') options = {};
+  const {
+    scenarioId = 'wildfire',
+    minutes = SCHOOL_START_MINUTES,
+    zone = 'outdoor-blacktop',
+    ageBand = 'Ages 9-12',
+    activity = 'Active Playground',
+    hvac = 'MERV-13',
+    portableUnits = 0,
+    cleanerType = 'Corsi-Rosenthal',
+    roomVolumeM3 = undefined,
+    hvacFlowM3H = undefined,
+    ach = undefined,
+    penetration = undefined,
+    deposition = undefined
+  } = options;
   const item = getScenario(scenarioId);
   const time = Math.max(0, Math.min(DAY_MINUTES, Number(minutes) || 0));
   const sample = sampleScenario(item, time);
