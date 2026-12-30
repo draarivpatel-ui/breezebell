@@ -153,7 +153,7 @@ BreezeBell is an educational decision-support tool, not medical advice. Real act
 
 ## AI assistance disclosure
 
-AI coding tools wrote most of the code and tests under solo human direction. No real child data was used.
+AI coding tools wrote most of the code and tests. No real child data was used.
 
 ## License
 
