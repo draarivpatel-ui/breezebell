@@ -6,6 +6,7 @@
 - Event: unihacks
 - Track: Clean Air
 - Format: offline-first static PWA with zero backend and zero npm dependencies
+- Live app: https://aariv.xyz/breezebell/
 - Repository state: tracked on `main` (public GitHub repository and Pages deployment).
 - Data classification: 100% synthetic campus profiles and aggregate classroom cohorts
 
@@ -122,7 +123,7 @@ Every export is generated locally with a Blob. The app has no runtime CDN, exter
 
 ## Verification evidence
 
-- `npm test`: 340 deterministic Node tests, all passing.
+- `npm test`: 366 deterministic Node tests, all passing.
 - `npm run check`: static syntax, named-import, dependency, privacy, punctuation, license, PWA, and determinism gates.
 - `npm run measure`: reproducible preset and held-out tables used in this pack.
 - Browser verification covered desktop and 390px layouts, scenario controls, lab input, map selection, theme toggle, all four walkthrough steps, Spanish copy, and all three download buttons.

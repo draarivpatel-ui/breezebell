@@ -5,17 +5,27 @@ function fixed(value, places = 2) {
 }
 
 function evaluationPair(result) {
+  const r = result && typeof result === 'object' ? result : {};
+  const normalize = (ev) => {
+    const e = ev && typeof ev === 'object' ? ev : {};
+    return {
+      ...e,
+      slots: Array.isArray(e.slots) ? e.slots : [],
+      scenarioName: typeof e.scenarioName === 'string' ? e.scenarioName : ''
+    };
+  };
   return {
-    before: result.defaultEvaluation || result.default,
-    after: result.optimizedEvaluation || result.optimized
+    before: normalize(r.defaultEvaluation || r.default),
+    after: normalize(r.optimizedEvaluation || r.optimized)
   };
 }
 
 export function buildActionCard(result, language = 'en') {
+  if (result == null || typeof result !== 'object') result = {};
   const { before, after } = evaluationPair(result);
   const spanish = String(language).toLowerCase() === 'es';
   const scenarioName = result.scenario?.name || result.scenarioName || before.scenarioName;
-  const reduction = result.reduction;
+  const reduction = result.reduction && typeof result.reduction === 'object' ? result.reduction : {};
   const filtration = result.optimizedOptions || {};
   if (spanish) {
     return [
@@ -57,6 +67,7 @@ export const buildTeacherParentActionCard = buildActionCard;
 export const actionCard = buildActionCard;
 
 export function buildAuditBundle(result, validation = null) {
+  if (result == null || typeof result !== 'object') result = {};
   const { before, after } = evaluationPair(result);
   return {
     app: 'BreezeBell',
@@ -175,6 +186,7 @@ function hourlyRows(evaluation, scheduleName) {
 }
 
 export function buildCsvDoseLog(result, { hourly = true } = {}) {
+  if (result == null || typeof result !== 'object') result = {};
   const { before, after } = evaluationPair(result);
   const header = [
     'schedule',

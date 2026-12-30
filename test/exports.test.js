@@ -283,3 +283,35 @@ test('CSV guard leaves null and undefined cells empty', () => {
   const rowUndefined = firstDefaultRow(csvWithBlockId(undefined));
   assert.ok(rowUndefined.includes(',,'), 'undefined cell must remain empty');
 });
+
+test('buildActionCard accepts null, undefined, and empty object without throwing', () => {
+  for (const input of [null, undefined, {}]) {
+    assert.doesNotThrow(() => buildActionCard(input), 'input: ' + JSON.stringify(input));
+    assert.doesNotThrow(() => buildActionCard(input, 'es'), 'input: ' + JSON.stringify(input));
+    const card = buildActionCard(input);
+    assert.equal(typeof card, 'string');
+    assert.ok(card.length > 0);
+  }
+});
+
+test('buildCsvDoseLog accepts null, undefined, and empty object without throwing', () => {
+  for (const input of [null, undefined, {}]) {
+    assert.doesNotThrow(() => buildCsvDoseLog(input), 'input: ' + JSON.stringify(input));
+    assert.doesNotThrow(() => buildDetailedCsvDoseLog(input), 'input: ' + JSON.stringify(input));
+    const csv = buildCsvDoseLog(input);
+    assert.equal(typeof csv, 'string');
+    assert.ok(csv.includes('schedule,row_type,time'));
+  }
+});
+
+test('buildAuditBundle and serializeAuditBundle accept null, undefined, empty, and circular input without throwing', () => {
+  const circular = {};
+  circular.self = circular;
+  for (const input of [null, undefined, {}, circular]) {
+    assert.doesNotThrow(() => buildAuditBundle(input), 'input type: ' + typeof input);
+    assert.doesNotThrow(() => serializeAuditBundle(input), 'input type: ' + typeof input);
+    const json = serializeAuditBundle(input);
+    assert.equal(typeof json, 'string');
+    assert.doesNotThrow(() => JSON.parse(json));
+  }
+});

@@ -4,6 +4,8 @@ BreezeBell is an original, offline-first clean air decision studio for synthetic
 
 It is a static PWA with zero npm dependencies, zero build step, zero backend, and no external runtime assets or network calls. All campus profiles and classroom cohorts are synthetic. It is educational decision support, not medical advice.
 
+Live app: https://aariv.xyz/breezebell/
+
 ## Quick start
 
 Run a local static server from this directory:
@@ -37,8 +39,8 @@ BreezeBell makes those assumptions visible. It combines EPA AQI calculations, ch
 - `src/engine/exports.js`: English and Spanish action cards, JSON audit bundle, hourly CSV, and detailed CSV.
 - `scripts/check.mjs`: independent static quality gates.
 - `scripts/measure.mjs`: reproducible measured tables and JSON audit output.
-- `test/`: 363 deterministic Node tests.
-- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v4`.
+- `test/`: 366 deterministic Node tests.
+- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v5`.
 
 ## Clean air engine
 
@@ -149,7 +151,7 @@ All exports are local Blob downloads:
 
 ## Verification
 
-- `npm test` runs 340 deterministic tests covering AQI boundaries and truncation, ventilation and dose physics, CADR monotonicity, all four schedule presets, ML held-out metrics and baseline advantage, exports, PWA contracts, submission contracts, and repeatability.
+- `npm test` runs 366 deterministic tests covering AQI boundaries and truncation, ventilation and dose physics, CADR monotonicity, all four schedule presets, ML held-out metrics and baseline advantage, exports, PWA contracts, submission contracts, and repeatability.
 - `npm run check` checks JavaScript syntax, local named imports, zero dependencies, local-only runtime references, deterministic randomness, relative paths, ASCII punctuation, the zero-byte `.nojekyll`, the MIT license, and the offline manifest and cache.
 - `npm run measure` prints the tables above. `npm run measure -- --json` prints the complete measured audit summary.
 
