@@ -22,6 +22,12 @@ export function minutesToTime(minutes) {
   return String(hours).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
 }
 
+export function dayTimeLabel(minutes) {
+  const numeric = Number(minutes);
+  if (Number.isFinite(numeric) && numeric >= DAY_MINUTES) return '24:00';
+  return minutesToTime(numeric);
+}
+
 export function timeToMinutes(time) {
   const match = String(time).match(/^(\d{1,2}):(\d{2})$/);
   if (!match) throw new RangeError('Time must use HH:MM format.');

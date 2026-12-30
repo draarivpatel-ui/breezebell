@@ -10,6 +10,7 @@ import {
   SCENARIOS,
   ZONES,
   ZONE_LIST,
+  dayTimeLabel,
   getDayCurve,
   getScenario,
   minutesToTime,
@@ -194,7 +195,7 @@ function renderStatus() {
   badge.style.color = category.color;
   badge.style.backgroundColor = category.background;
   badge.style.borderColor = category.color;
-  setText('status-title', scenario.name + ' at ' + minutesToTime(state.selectedMinutes));
+  setText('status-title', scenario.name + ' at ' + dayTimeLabel(state.selectedMinutes));
   setText('status-action', recommendation + '. ' + scenario.recommendation);
   setText('status-dominant', aqi.dominantPollutantLabel + ' / AQI ' + aqi.aqi);
   setText('status-who', number(aqi.who.pm25.ratio, 2) + 'x');
@@ -352,7 +353,7 @@ function renderChart() {
     <text x="${margin.left}" y="${margin.top + plotHeight + 66}" font-size="11" font-weight="700" fill="var(--muted)">BreezeBell</text>
     ${blockRects(result.optimizedSchedule, margin.top + plotHeight + 56, 'BreezeBell')}
     <text x="${margin.left + plotWidth}" y="${height - 8}" text-anchor="end" font-size="11" fill="var(--muted)">Synthetic diurnal curves / 30-minute samples</text>`;
-  setText('chart-selection', 'Selected time: ' + minutesToTime(state.selectedMinutes) + ' / PM2.5 ' + number(state.outdoorPM25, 1) + ' ug/m3 / O3 ' + number(state.ozonePpb, 0) + ' ppb');
+  setText('chart-selection', 'Selected time: ' + dayTimeLabel(state.selectedMinutes) + ' / PM2.5 ' + number(state.outdoorPM25, 1) + ' ug/m3 / O3 ' + number(state.ozonePpb, 0) + ' ppb');
 }
 
 function renderLab() {
@@ -486,8 +487,8 @@ function scrollToTarget(id) {
 
 function applyWalkthroughStep() {
   const step = walkthroughSteps[state.walkthroughStep];
-  if (step.setup) step.setup();
   if (step.scenario !== state.scenarioId) setScenario(step.scenario, false);
+  if (step.setup) step.setup();
   syncControls();
   render();
   scrollToTarget(step.target);

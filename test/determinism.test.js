@@ -76,7 +76,7 @@ test('manifest is local and has both icon sizes', () => {
 });
 
 test('service worker uses the required cache prefix', () => {
-  assert.match(read('sw.js'), /breezebell-v2/);
+  assert.match(read('sw.js'), /breezebell-v3/);
 });
 
 test('runtime files contain no external web URLs', () => {

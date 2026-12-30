@@ -8,6 +8,7 @@ import {
   ZONES,
   ZONE_LIST,
   buildDefaultSchedule,
+  dayTimeLabel,
   evaluateSchedule,
   getDayCurve,
   getScenario,
@@ -29,6 +30,25 @@ test('time formatting covers midnight and school boundaries', () => {
   assert.equal(minutesToTime(420), '07:00');
   assert.equal(minutesToTime(1020), '17:00');
   assert.equal(minutesToTime(1440), '00:00');
+});
+
+test('day time label renders the end of day as 24:00 instead of wrapping to 00:00', () => {
+  assert.equal(dayTimeLabel(0), '00:00');
+  assert.equal(dayTimeLabel(420), '07:00');
+  assert.equal(dayTimeLabel(600), '10:00');
+  assert.equal(dayTimeLabel(1410), '23:30');
+  assert.equal(dayTimeLabel(1440), '24:00');
+});
+
+test('day time label matches minutesToTime for every half-hour slot inside the day', () => {
+  for (let minutes = 0; minutes < 1440; minutes += 30) {
+    assert.equal(dayTimeLabel(minutes), minutesToTime(minutes));
+  }
+});
+
+test('day time label treats the inspect slider maximum as the 24:00 boundary', () => {
+  assert.equal(dayTimeLabel(1440), '24:00');
+  assert.notEqual(dayTimeLabel(1440), minutesToTime(1440));
 });
 
 test('time parsing round trips school times', () => {
