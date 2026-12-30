@@ -1,4 +1,4 @@
-const CACHE_PREFIX = 'breezebell-v5';
+const CACHE_PREFIX = 'breezebell-v6';
 const CACHE_NAME = CACHE_PREFIX + '-shell';
 const SHELL = [
   './',

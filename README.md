@@ -39,8 +39,8 @@ BreezeBell makes those assumptions visible. It combines EPA AQI calculations, ch
 - `src/engine/exports.js`: English and Spanish action cards, JSON audit bundle, hourly CSV, and detailed CSV.
 - `scripts/check.mjs`: independent static quality gates.
 - `scripts/measure.mjs`: reproducible measured tables and JSON audit output.
-- `test/`: 366 deterministic Node tests.
-- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v5`.
+- `test/`: 418 deterministic Node tests.
+- `manifest.webmanifest`, `sw.js`, `icons/`: installable offline shell with cache prefix `breezebell-v6`.
 
 ## Clean air engine
 
@@ -137,8 +137,11 @@ Brier score is the mean squared probability error across all four classes on the
 
 The dashboard includes:
 
+- A decision-first "Right now" card that synthesizes the selected time, scenario, age band, activity, and zone into one glanceable action verb, AQI category, dominant pollutant, 30-minute dose consequence, and plain-language reason.
 - Four clickable, keyboard-operable SVG campus zones with live PM2.5, ozone, I/O ratio, and CADR.
 - A 24-hour PM2.5 and ozone SVG chart with school-hour shading, default and optimized schedule strips, and an inspectable time slider.
+- A dose calculation inspector that shows the complete four-step inhaled-dose math (outdoor concentration, indoor mass balance, minute ventilation, dose) with real plugged-in numbers for the selected time slot.
+- A filtration sensitivity explorer SVG bar chart comparing dose saved across all 15 filtration configurations (3 HVAC tiers x 0-4 portable units), with the current selection highlighted.
 - Live sliders for outdoor PM2.5, ozone, HVAC tier, cleaner type, portable units, room volume, ACH, recirculation flow, penetration, deposition, age band, and activity.
 - A four-step guided tour covering wildfire optimization, Corsi-Rosenthal filtration math, the highway ozone shift, and validation evidence.
 - Light and dark themes, responsive layouts, visible focus, text labels in addition to color, and `prefers-reduced-motion: reduce` support.
@@ -151,7 +154,7 @@ All exports are local Blob downloads:
 
 ## Verification
 
-- `npm test` runs 366 deterministic tests covering AQI boundaries and truncation, ventilation and dose physics, CADR monotonicity, all four schedule presets, ML held-out metrics and baseline advantage, exports, PWA contracts, submission contracts, and repeatability.
+- `npm test` runs 418 deterministic tests covering AQI boundaries and truncation, ventilation and dose physics, CADR monotonicity, all four schedule presets, ML held-out metrics and baseline advantage, exports, PWA contracts, submission contracts, decision summaries, filtration sensitivity curves, dose calculation inspection, and repeatability.
 - `npm run check` checks JavaScript syntax, local named imports, zero dependencies, local-only runtime references, deterministic randomness, relative paths, ASCII punctuation, the zero-byte `.nojekyll`, the MIT license, and the offline manifest and cache.
 - `npm run measure` prints the tables above. `npm run measure -- --json` prints the complete measured audit summary.
 

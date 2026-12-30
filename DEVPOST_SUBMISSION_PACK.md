@@ -35,7 +35,7 @@ The app also shows when the answer is Go Full Outdoor. Its clean-air baseline ch
 3. Open Urban Highway Ozone Afternoon. The optimizer moves vigorous sports to 08:30 and 09:00 before the 88 ppb ozone peak at 15:00. Measured ozone dose falls by 31.71%.
 4. Open On-device Activity-safety Validation. Read the 480-training and 160-held-out split, accuracy, macro-F1, Brier score, confusion matrix, per-class results, and naive AQI baseline comparison.
 
-The interface also provides a clean baseline, a clickable four-zone campus map, a 24-hour dual-curve chart, dark mode, reduced-motion support, and English and Spanish action cards.
+The interface also provides a decision-first "Right now" action card, a dose calculation inspector with step-by-step math, a filtration sensitivity explorer chart, a clean baseline, a clickable four-zone campus map, a 24-hour dual-curve chart, dark mode, reduced-motion support, and English and Spanish action cards.
 
 ## Technical evidence
 
@@ -123,7 +123,7 @@ Every export is generated locally with a Blob. The app has no runtime CDN, exter
 
 ## Verification evidence
 
-- `npm test`: 366 deterministic Node tests, all passing.
+- `npm test`: 418 deterministic Node tests, all passing.
 - `npm run check`: static syntax, named-import, dependency, privacy, punctuation, license, PWA, and determinism gates.
 - `npm run measure`: reproducible preset and held-out tables used in this pack.
 - Browser verification covered desktop and 390px layouts, scenario controls, lab input, map selection, theme toggle, all four walkthrough steps, Spanish copy, and all three download buttons.

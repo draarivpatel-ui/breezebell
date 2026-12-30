@@ -3,6 +3,7 @@ import {
   ACTIVITY_TIER_LIST,
   AGE_BAND_LIST,
   filtrationScenario,
+  filtrationSensitivityCurve,
   getVentilation,
   massBalanceSteadyState
 } from './engine/exposure.js';
@@ -10,7 +11,9 @@ import {
   SCENARIOS,
   ZONES,
   ZONE_LIST,
+  buildDecisionSummary,
   dayTimeLabel,
+  explainSlotDose,
   getDayCurve,
   getScenario,
   minutesToTime,
@@ -385,6 +388,143 @@ function renderLab() {
   setText('lab-vigorous-ratio', number(vigorous.minuteVentilationLMin / resting.minuteVentilationLMin, 2) + 'x');
 }
 
+function renderDecisionCard() {
+  const summary = buildDecisionSummary({
+    scenarioId: state.scenarioId,
+    minutes: state.selectedMinutes,
+    ageBand: state.ageBand,
+    activity: state.activity,
+    zone: state.selectedZone
+  });
+  const card = byId('decision-card');
+  if (!card) return;
+  card.dataset.tone = summary.tone;
+  setText('decision-verb', summary.actionVerb);
+  setText('decision-time', summary.timeLabel + ' / ' + summary.scenarioName);
+  setText('decision-reason', summary.reason);
+  setText('decision-aqi', String(summary.aqi));
+  setText('decision-category', summary.categoryLabel);
+  setText('decision-pollutant', summary.dominantPollutantLabel);
+  setText('decision-dose', number(summary.pm25DoseUg, 2) + ' ug');
+  setText('decision-total-dose', number(summary.totalDoseUg, 2) + ' ug');
+  setText('decision-zone', summary.zoneLabel);
+  const verb = byId('decision-verb');
+  if (verb) {
+    verb.style.color = summary.categoryColor;
+    verb.style.borderColor = summary.categoryColor;
+  }
+}
+
+function renderSensitivityChart() {
+  const svg = byId('sensitivity-chart');
+  if (!svg) return;
+  const curve = filtrationSensitivityCurve({
+    outdoorPM25: state.outdoorPM25,
+    ageBand: state.ageBand,
+    activity: state.activity,
+    durationMinutes: 60,
+    roomVolumeM3: state.roomVolumeM3,
+    ach: state.ach,
+    penetration: state.penetration,
+    deposition: state.deposition,
+    hvacFlowM3H: state.hvacFlowM3H,
+    cleanerType: state.cleanerType
+  });
+  const width = 720;
+  const height = 260;
+  const margin = { left: 56, right: 20, top: 24, bottom: 72 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const maxPercent = Math.max(10, curve.maxDoseSavedPercent * 1.1);
+  const groupWidth = plotWidth / curve.hvacTiers.length;
+  const barWidth = (groupWidth - 16) / (curve.maxUnits + 1);
+  const yFor = (value) => margin.top + plotHeight - (value / maxPercent) * plotHeight;
+
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+    const y = margin.top + plotHeight - fraction * plotHeight;
+    const value = Math.round(maxPercent * fraction);
+    return `<line x1="${margin.left}" y1="${y}" x2="${margin.left + plotWidth}" y2="${y}" stroke="var(--border)" stroke-width="1"/>
+      <text x="${margin.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${value}%</text>`;
+  }).join('');
+
+  const groups = curve.hvacTiers.map((hvac, groupIndex) => {
+    const groupX = margin.left + groupIndex * groupWidth;
+    const bars = curve.points
+      .filter((point) => point.hvac === hvac)
+      .map((point) => {
+        const barIndex = point.portableUnits;
+        const x = groupX + 8 + barIndex * barWidth;
+        const barHeight = (point.doseSavedPercent / maxPercent) * plotHeight;
+        const y = margin.top + plotHeight - barHeight;
+        const isCurrent = point.hvac === state.hvac && point.portableUnits === state.portableUnits;
+        const fill = isCurrent ? 'var(--teal)' : 'var(--teal-soft)';
+        const stroke = isCurrent ? 'var(--teal-dark)' : 'var(--teal)';
+        return `<rect x="${number(x, 1)}" y="${number(y, 1)}" width="${number(barWidth - 2, 1)}" height="${number(barHeight, 1)}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 2 : 1}">
+          <title>${escapeHtml(hvac)} + ${point.portableUnits} unit(s): ${number(point.doseSavedPercent, 1)}% dose saved, indoor PM2.5 ${number(point.indoorPM25, 1)} ug/m3</title>
+        </rect>
+        <text x="${number(x + (barWidth - 2) / 2, 1)}" y="${margin.top + plotHeight + 14}" text-anchor="middle" font-size="10" fill="var(--muted)">${point.portableUnits}</text>`;
+      }).join('');
+    const labelX = groupX + groupWidth / 2;
+    return `${bars}
+      <text x="${number(labelX, 1)}" y="${margin.top + plotHeight + 34}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${escapeHtml(hvac)}</text>
+      <text x="${number(labelX, 1)}" y="${margin.top + plotHeight + 50}" text-anchor="middle" font-size="10" fill="var(--muted)">portable units</text>`;
+  }).join('');
+
+  svg.innerHTML = `
+    <rect x="0" y="0" width="${width}" height="${height}" fill="var(--surface)"/>
+    ${gridLines}
+    ${groups}
+    <text x="${margin.left}" y="14" font-size="12" font-weight="700" fill="var(--teal-dark)">Dose saved (%) vs no filtration</text>`;
+
+  const current = curve.points.find((point) => point.hvac === state.hvac && point.portableUnits === state.portableUnits);
+  if (current) {
+    setText('sensitivity-caption', 'Current: ' + current.hvac + ' + ' + current.portableUnits + ' unit(s) saves ' + number(current.doseSavedPercent, 1) + '% of inhaled dose (indoor PM2.5 ' + number(current.indoorPM25, 1) + ' ug/m3, CADR ' + number(current.totalCADRM3H, 0) + ' m3/h). Best available: ' + number(curve.maxDoseSavedPercent, 1) + '%.');
+  }
+}
+
+function renderDoseInspector() {
+  const explanation = explainSlotDose({
+    scenarioId: state.scenarioId,
+    minutes: state.selectedMinutes,
+    zone: state.selectedZone,
+    ageBand: state.ageBand,
+    activity: state.activity,
+    hvac: state.hvac,
+    portableUnits: state.portableUnits,
+    cleanerType: state.cleanerType,
+    roomVolumeM3: state.roomVolumeM3,
+    hvacFlowM3H: state.hvacFlowM3H,
+    ach: state.ach,
+    penetration: state.penetration,
+    deposition: state.deposition
+  });
+  setText('inspector-title', explanation.timeLabel + ' at ' + explanation.zoneLabel);
+  const stepsHtml = explanation.steps.map((step) => {
+    const inputs = Object.entries(step.inputs).map(([key, value]) => {
+      const display = typeof value === 'number' ? number(value, 3) : escapeHtml(String(value));
+      return '<span class="inspector-kv"><span>' + escapeHtml(key) + '</span><strong>' + display + '</strong></span>';
+    }).join('');
+    const results = Object.entries(step.result).map(([key, value]) => {
+      const display = typeof value === 'number' ? number(value, 4) : escapeHtml(String(value));
+      return '<span class="inspector-kv inspector-result"><span>' + escapeHtml(key) + '</span><strong>' + display + '</strong></span>';
+    }).join('');
+    return `<li class="inspector-step">
+      <div class="inspector-step-header">
+        <span class="inspector-step-number">Step ${step.step}</span>
+        <strong>${escapeHtml(step.label)}</strong>
+      </div>
+      <code class="inspector-formula">${escapeHtml(step.formula)}</code>
+      <div class="inspector-io">
+        <div class="inspector-io-group"><span class="inspector-io-label">Inputs</span>${inputs}</div>
+        <div class="inspector-io-group"><span class="inspector-io-label">Result</span>${results}</div>
+      </div>
+      <p class="inspector-note">${escapeHtml(step.note)}</p>
+    </li>`;
+  }).join('');
+  byId('inspector-steps').innerHTML = stepsHtml;
+  setText('inspector-total-dose', number(explanation.totalDoseUg, 3) + ' ug');
+}
+
 function timeRange(block) {
   return minutesToTime(block.start) + '-' + minutesToTime(block.end);
 }
@@ -468,10 +608,13 @@ function renderWalkthrough() {
 function render() {
   renderScenarioButtons();
   renderStatus();
+  renderDecisionCard();
   renderKpis();
   renderMap();
   renderChart();
+  renderDoseInspector();
   renderLab();
+  renderSensitivityChart();
   renderSchedule();
   renderML();
   renderActionCard();

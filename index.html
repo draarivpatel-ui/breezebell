@@ -53,6 +53,31 @@
       <p>Built for clean air conversations with school nurses, PE teachers, coaches, and families.</p>
     </section>
 
+    <section id="decision-now" class="section-block" aria-labelledby="decision-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="decision-title">Right now: what should I do?</h2>
+          <p>A single glanceable answer for the selected time, scenario, age band, and activity.</p>
+        </div>
+        <span class="section-note">Updates live with every control</span>
+      </div>
+      <div id="decision-card" class="decision-card" aria-live="polite">
+        <div class="decision-action-row">
+          <span id="decision-verb" class="decision-verb">GO OUTDOORS</span>
+          <span id="decision-time" class="decision-time">07:00</span>
+        </div>
+        <p id="decision-reason" class="decision-reason">Loading decision summary...</p>
+        <dl class="decision-facts">
+          <div><dt>AQI</dt><dd id="decision-aqi">0</dd></div>
+          <div><dt>Category</dt><dd id="decision-category">Good</dd></div>
+          <div><dt>Dominant pollutant</dt><dd id="decision-pollutant">PM2.5</dd></div>
+          <div><dt>30-min PM2.5 dose</dt><dd id="decision-dose">0.00 ug</dd></div>
+          <div><dt>30-min total dose</dt><dd id="decision-total-dose">0.00 ug</dd></div>
+          <div><dt>Zone</dt><dd id="decision-zone">Outdoor Blacktop</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <aside id="walkthrough" class="walkthrough" aria-live="polite" aria-label="Guided tour">
       <div class="walkthrough-copy">
         <span id="walkthrough-step" class="walkthrough-step">Step 1 of 4</span>
@@ -155,6 +180,15 @@
         <label for="chart-time">Inspect time</label>
         <input id="chart-time" type="range" min="0" max="1440" step="30" value="600">
       </div>
+      <div id="dose-inspector" class="dose-inspector" aria-live="polite">
+        <h3>Dose calculation inspector: <span id="inspector-title">10:00 at Outdoor Blacktop</span></h3>
+        <p class="dose-inspector-intro">Every step of the inhaled-dose math with real numbers for the selected time slot.</p>
+        <ol id="inspector-steps" class="inspector-steps"></ol>
+        <div class="inspector-total">
+          <span>Total 30-minute dose</span>
+          <strong id="inspector-total-dose">0.00 ug</strong>
+        </div>
+      </div>
     </section>
 
     <section id="filtration-lab" class="section-block" aria-labelledby="lab-title">
@@ -248,6 +282,14 @@
             <div><dt>Vigorous vs reading ventilation</dt><dd id="lab-vigorous-ratio">0x</dd></div>
           </dl>
         </div>
+      </div>
+      <div class="sensitivity-panel">
+        <h3>Filtration sensitivity explorer</h3>
+        <p>Dose saved across all 15 filtration configurations. The highlighted bar is your current selection.</p>
+        <div class="sensitivity-chart-wrap">
+          <svg id="sensitivity-chart" viewBox="0 0 720 260" role="img" aria-label="Bar chart of dose saved percent across filtration configurations"></svg>
+        </div>
+        <p id="sensitivity-caption" class="sensitivity-caption">Select filtration options above to see the full sensitivity landscape.</p>
       </div>
     </section>
 

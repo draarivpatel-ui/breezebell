@@ -624,3 +624,221 @@ export function recommendationForSample(sample, activity = 'Active Playground') 
   if (aqi >= 51 || (tier.id === 'vigorous' && aqi >= 51)) return 'Shorten & Reduce Intensity';
   return 'Go Full Outdoor';
 }
+
+const DECISION_ACTION_META = Object.freeze({
+  'Go Full Outdoor': Object.freeze({ verb: 'GO OUTDOORS', tone: 'safe', urgency: 'none' }),
+  'Shorten & Reduce Intensity': Object.freeze({ verb: 'SHORTEN ACTIVITY', tone: 'caution', urgency: 'low' }),
+  'Move to Filtered Indoor': Object.freeze({ verb: 'MOVE INDOORS', tone: 'warning', urgency: 'medium' }),
+  'Indoor + Asthma Action Alert': Object.freeze({ verb: 'ACTION ALERT', tone: 'danger', urgency: 'high' })
+});
+
+export function buildDecisionSummary({
+  scenarioId = 'wildfire',
+  minutes = SCHOOL_START_MINUTES,
+  ageBand = 'Ages 9-12',
+  activity = 'Active Playground',
+  zone = 'outdoor-blacktop'
+} = {}) {
+  const item = getScenario(scenarioId);
+  const time = Math.max(0, Math.min(DAY_MINUTES, Number(minutes) || 0));
+  const sample = sampleScenario(item, time);
+  const aqi = calculateAQI({ pm25: sample.pm25, pm10: sample.pm10, ozonePpb: sample.ozonePpb });
+  const recommendation = recommendationForSample({ ...sample, aqi }, activity);
+  const meta = DECISION_ACTION_META[recommendation] || DECISION_ACTION_META['Go Full Outdoor'];
+  const ventilation = getVentilation(ageBand, activity);
+  const zoneObj = normalizeZone(zone);
+  let effectivePM25 = sample.pm25;
+  let effectiveOzonePpb = sample.ozonePpb;
+  if (zoneObj.indoor) {
+    const indoor = massBalanceSteadyState({
+      outdoorPM25: sample.pm25,
+      ach: zoneObj.ach,
+      penetration: zoneObj.penetration,
+      deposition: zoneObj.deposition,
+      roomVolumeM3: zoneObj.roomVolumeM3,
+      hvacFlowM3H: zoneObj.hvacFlowM3H,
+      hvac: 'MERV-13',
+      portableUnits: 0
+    });
+    effectivePM25 = indoor.indoorPM25;
+    effectiveOzonePpb = sample.ozonePpb * (zoneObj.ozoneRatio ?? 1);
+  }
+  const dose = calculateInhaledDose(effectivePM25, ventilation.minuteVentilationLMin, SLOT_MINUTES, ventilation.weightKg);
+  const ozoneDose = calculateInhaledDose(
+    ozonePpbToUgM3(effectiveOzonePpb, sample.temperatureC),
+    ventilation.minuteVentilationLMin,
+    SLOT_MINUTES,
+    ventilation.weightKg
+  );
+  const reasonParts = [];
+  reasonParts.push(aqi.dominantPollutantLabel + ' is ' + aqi.category.label.toLowerCase() + ' (AQI ' + aqi.aqi + ')');
+  if (aqi.who.pm25.ratio > 1) reasonParts.push('PM2.5 is ' + (Math.round(aqi.who.pm25.ratio * 100) / 100) + 'x the WHO 24-hour guideline');
+  if (zoneObj.indoor) reasonParts.push('filtered indoor air reduces PM2.5 to ' + (Math.round(effectivePM25 * 10) / 10) + ' ug/m3');
+  return {
+    scenarioId: item.id,
+    scenarioName: item.name,
+    minutes: time,
+    timeLabel: dayTimeLabel(time),
+    ageBand: ventilation.ageBand,
+    activity: ventilation.activity,
+    zone: zoneObj.id,
+    zoneLabel: zoneObj.label,
+    action: recommendation,
+    actionVerb: meta.verb,
+    tone: meta.tone,
+    urgency: meta.urgency,
+    aqi: aqi.aqi,
+    categoryLabel: aqi.category.label,
+    categoryColor: aqi.category.color,
+    categoryBackground: aqi.category.background,
+    dominantPollutant: aqi.dominantPollutant,
+    dominantPollutantLabel: aqi.dominantPollutantLabel,
+    outdoorPM25: sample.pm25,
+    outdoorOzonePpb: sample.ozonePpb,
+    effectivePM25,
+    effectiveOzonePpb,
+    pm25DoseUg: dose.doseUg,
+    pm25DoseUgPerKg: dose.doseUgPerKg,
+    ozoneDoseUg: ozoneDose.doseUg,
+    totalDoseUg: dose.doseUg + ozoneDose.doseUg,
+    ventilationLMin: ventilation.minuteVentilationLMin,
+    reason: reasonParts.join('. ') + '.',
+    synthetic: true
+  };
+}
+
+export function explainSlotDose({
+  scenarioId = 'wildfire',
+  minutes = SCHOOL_START_MINUTES,
+  zone = 'outdoor-blacktop',
+  ageBand = 'Ages 9-12',
+  activity = 'Active Playground',
+  hvac = 'MERV-13',
+  portableUnits = 0,
+  cleanerType = 'Corsi-Rosenthal',
+  roomVolumeM3 = undefined,
+  hvacFlowM3H = undefined,
+  ach = undefined,
+  penetration = undefined,
+  deposition = undefined
+} = {}) {
+  const item = getScenario(scenarioId);
+  const time = Math.max(0, Math.min(DAY_MINUTES, Number(minutes) || 0));
+  const sample = sampleScenario(item, time);
+  const zoneObj = normalizeZone(zone);
+  const ventilation = getVentilation(ageBand, activity);
+  const durationMinutes = SLOT_MINUTES;
+  const steps = [];
+
+  steps.push({
+    step: 1,
+    label: 'Outdoor concentration at ' + dayTimeLabel(time),
+    formula: 'C_out = curve(' + dayTimeLabel(time) + ')',
+    inputs: { pm25UgM3: sample.pm25, pm10UgM3: sample.pm10, ozonePpb: sample.ozonePpb, temperatureC: sample.temperatureC },
+    result: { pm25UgM3: sample.pm25, ozonePpb: sample.ozonePpb },
+    note: 'Interpollated from the synthetic diurnal curve for ' + item.name + '.'
+  });
+
+  let effectivePM25 = sample.pm25;
+  let effectivePM10 = sample.pm10;
+  let effectiveOzonePpb = sample.ozonePpb;
+  let ioRatio = 1;
+
+  if (zoneObj.indoor) {
+    const balance = massBalanceSteadyState({
+      outdoorPM25: sample.pm25,
+      ach: ach ?? zoneObj.ach,
+      penetration: penetration ?? zoneObj.penetration,
+      deposition: deposition ?? zoneObj.deposition,
+      roomVolumeM3: roomVolumeM3 ?? zoneObj.roomVolumeM3,
+      hvacFlowM3H: hvacFlowM3H ?? zoneObj.hvacFlowM3H,
+      hvac,
+      portableUnits,
+      cleanerType
+    });
+    ioRatio = balance.ioRatio;
+    effectivePM25 = balance.indoorPM25;
+    effectivePM10 = sample.pm10 * ioRatio;
+    effectiveOzonePpb = sample.ozonePpb * (zoneObj.ozoneRatio ?? 1);
+    steps.push({
+      step: 2,
+      label: 'Indoor concentration after mass balance (' + zoneObj.label + ')',
+      formula: 'C_ss = P * ACH * C_out / (ACH + k_d + CADR/V)',
+      inputs: {
+        outdoorPM25: sample.pm25,
+        penetration: balance.penetration,
+        ach: balance.ach,
+        deposition: balance.deposition,
+        totalCADRM3H: balance.totalCADRM3H,
+        roomVolumeM3: balance.roomVolumeM3
+      },
+      result: { indoorPM25UgM3: effectivePM25, ioRatio, indoorOzonePpb: effectiveOzonePpb },
+      note: 'Single-zone well-mixed steady state. Ozone uses zone ratio ' + (zoneObj.ozoneRatio ?? 1) + '.'
+    });
+  } else {
+    steps.push({
+      step: 2,
+      label: 'Zone is outdoor, no filtration credit',
+      formula: 'C_in = C_out (I/O = 1)',
+      inputs: { zone: zoneObj.label, indoor: false },
+      result: { indoorPM25UgM3: effectivePM25, ioRatio: 1 },
+      note: 'Outdoor zones breathe ambient air directly.'
+    });
+  }
+
+  steps.push({
+    step: 3,
+    label: 'Minute ventilation for ' + ventilation.ageBand + ' at ' + ventilation.activity,
+    formula: 'VE = resting_VE * activity_multiplier',
+    inputs: {
+      restingVentilationLMin: ventilation.restingVentilationLMin,
+      activityMultiplier: ventilation.activityMultiplier,
+      weightKg: ventilation.weightKg
+    },
+    result: { minuteVentilationLMin: ventilation.minuteVentilationLMin, ventilationLMinPerKg: ventilation.ventilationLMinPerKg },
+    note: 'Synthetic reference child values, not individual medical prescriptions.'
+  });
+
+  const pm25Dose = calculateInhaledDose(effectivePM25, ventilation.minuteVentilationLMin, durationMinutes, ventilation.weightKg);
+  const pm10Dose = calculateInhaledDose(effectivePM10, ventilation.minuteVentilationLMin, durationMinutes, ventilation.weightKg);
+  const ozoneUgM3 = ozonePpbToUgM3(effectiveOzonePpb, sample.temperatureC);
+  const ozoneDose = calculateInhaledDose(ozoneUgM3, ventilation.minuteVentilationLMin, durationMinutes, ventilation.weightKg);
+
+  steps.push({
+    step: 4,
+    label: 'Inhaled dose over ' + durationMinutes + ' minutes',
+    formula: 'Dose (ug) = C (ug/m3) * VE (L/min) * t (min) / 1000',
+    inputs: {
+      pm25UgM3: effectivePM25,
+      pm10UgM3: effectivePM10,
+      ozoneUgM3,
+      minuteVentilationLMin: ventilation.minuteVentilationLMin,
+      durationMinutes
+    },
+    result: {
+      pm25DoseUg: pm25Dose.doseUg,
+      pm10DoseUg: pm10Dose.doseUg,
+      ozoneDoseUg: ozoneDose.doseUg,
+      totalDoseUg: pm25Dose.doseUg + pm10Dose.doseUg + ozoneDose.doseUg,
+      pm25DoseUgPerKg: pm25Dose.doseUgPerKg
+    },
+    note: 'Dose is per synthetic reference student for this 30-minute slot.'
+  });
+
+  return {
+    scenarioId: item.id,
+    scenarioName: item.name,
+    minutes: time,
+    timeLabel: dayTimeLabel(time),
+    zone: zoneObj.id,
+    zoneLabel: zoneObj.label,
+    ageBand: ventilation.ageBand,
+    activity: ventilation.activity,
+    steps,
+    totalDoseUg: pm25Dose.doseUg + pm10Dose.doseUg + ozoneDose.doseUg,
+    pm25DoseUg: pm25Dose.doseUg,
+    pm10DoseUg: pm10Dose.doseUg,
+    ozoneDoseUg: ozoneDose.doseUg,
+    synthetic: true
+  };
+}

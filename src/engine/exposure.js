@@ -327,3 +327,65 @@ export function exposureSummary(options = {}) {
     vigorousToRestingRatio: getVentilation(options.ageBand, 'Vigorous PE/Sports').minuteVentilationLMin / getVentilation(options.ageBand, 'Resting/Reading').minuteVentilationLMin
   };
 }
+
+export function filtrationSensitivityCurve({
+  outdoorPM25 = 35,
+  ageBand = 'Ages 9-12',
+  activity = 'Resting/Reading',
+  durationMinutes = 60,
+  roomVolumeM3 = DEFAULT_ROOM_VOLUME_M3,
+  ach = 1.2,
+  penetration = 0.8,
+  deposition = 0.2,
+  hvacFlowM3H = DEFAULT_HVAC_FLOW_M3H,
+  cleanerType = 'Corsi-Rosenthal'
+} = {}) {
+  const hvacTiers = ['None', 'MERV-8', 'MERV-13'];
+  const maxUnits = 4;
+  const points = [];
+  for (const hvac of hvacTiers) {
+    for (let units = 0; units <= maxUnits; units += 1) {
+      const scenario = filtrationScenario({
+        outdoorPM25,
+        ageBand,
+        activity,
+        durationMinutes,
+        roomVolumeM3,
+        ach,
+        penetration,
+        deposition,
+        hvacFlowM3H,
+        cleanerType,
+        hvac,
+        portableUnits: units
+      });
+      points.push({
+        hvac,
+        portableUnits: units,
+        indoorPM25: scenario.filtered.indoorPM25,
+        ioRatio: scenario.filtered.ioRatio,
+        totalCADRM3H: scenario.filtered.totalCADRM3H,
+        doseSavedPercent: scenario.doseSavedPercent,
+        doseSavedUg: scenario.doseSavedUg,
+        filteredDoseUg: scenario.filteredDoseUg,
+        baselineDoseUg: scenario.baselineDoseUg
+      });
+    }
+  }
+  const maxDoseSavedPercent = points.reduce((max, point) => Math.max(max, point.doseSavedPercent), 0);
+  const minIndoorPM25 = points.reduce((min, point) => Math.min(min, point.indoorPM25), Infinity);
+  const maxIndoorPM25 = points.reduce((max, point) => Math.max(max, point.indoorPM25), 0);
+  return {
+    outdoorPM25,
+    ageBand,
+    activity,
+    durationMinutes,
+    points,
+    hvacTiers,
+    maxUnits,
+    maxDoseSavedPercent,
+    minIndoorPM25,
+    maxIndoorPM25,
+    synthetic: true
+  };
+}
